@@ -1,1 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>АгроЗаметки 2.0 — Современное земледелие</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="logo">🌱 <span data-i18n="logo">АгроЗаметки</span></a>
 
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#articles" data-i18n="nav_articles">База знаний</a>
+        <a href="#seasons" data-i18n="nav_seasons">Календарь</a>
+        <a href="#calculator" data-i18n="nav_calc">Калькулятор</a>
+        <a href="#mistakes" data-i18n="nav_mistakes">Ошибки</a>
+        <a href="#contacts" data-i18n="nav_contacts">Контакты</a>
+      </nav>
+
+      <div class="header__right">
+        <a href="tel:+380670000000" class="header__phone">📞 +38 (067) 000-00-00</a>
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Выбор языка">
+          <button type="button" class="lang-btn active" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="uk">UA</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="badge" data-i18n="hero_badge">Версия 2.0 • Практика земледелия</span>
+        <h1 data-i18n="hero_title">Современное земледелие: от здоровья почвы до точного расчёта</h1>
+        <p class="hero__subtitle" data-i18n="hero_subtitle">
+          Практические разборы, сезонный календарь полевых работ и встроенный агрокалькулятор — всё в одном месте и без лишней воды.
+        </p>
+        <div class="hero__actions">
+          <a href="#articles" class="btn btn--primary" data-i18n="hero_btn_read">Читать статьи</a>
+          <a href="#calculator" class="btn btn--outline" data-i18n="hero_btn_calc">Агрокалькулятор</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="articles" class="section">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <h2 data-i18n="art_title">База знаний по земледелию</h2>
+            <p class="section__sub" data-i18n="art_sub">Нажмите на любую карточку, чтобы открыть полный разбор</p>
+          </div>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Поиск по статьям..."
+            data-i18n-placeholder="search_placeholder"
+          />
+        </div>
+
+        <div class="filters" id="filters">
+          <button type="button" class="filter-btn active" data-filter="all" data-i18n="filter_all">Все (6)</button>
+          <button type="button" class="filter-btn" data-filter="soil" data-i18n="filter_soil">Почва</button>
+          <button type="button" class="filter-btn" data-filter="tech" data-i18n="filter_tech">Технологии</button>
+          <button type="button" class="filter-btn" data-filter="crops" data-i18n="filter_crops">Культуры и питание</button>
+        </div>
+
+        <div class="grid grid--3" id="articles-grid"></div>
+        <p id="noResults" class="no-results hidden" data-i18n="no_results">По вашему запросу ничего не найдено.</p>
+      </div>
+    </section>
+
+    <section id="seasons" class="section section--alt">
+      <div class="container">
+        <h2 data-i18n="season_title">Сезонный календарь работ</h2>
+        <div class="season-tabs" id="seasonTabs">
+          <button type="button" class="season-btn active" data-season="spring" data-i18n="season_spring">🌱 Весна</button>
+          <button type="button" class="season-btn" data-season="summer" data-i18n="season_summer">☀️ Лето</button>
+          <button type="button" class="season-btn" data-season="autumn" data-i18n="season_autumn">🍂 Осень</button>
+          <button type="button" class="season-btn" data-season="winter" data-i18n="season_winter">❄️ Зима</button>
+        </div>
+
+        <div class="season-months" id="seasonMonths"></div>
+        <div class="season-type-filters" id="seasonTypeFilters"></div>
+        <div class="season-panel" id="seasonPanel"></div>
+      </div>
+    </section>
+
+    <section id="calculator" class="section">
+      <div class="container">
+        <h2 data-i18n="calc_title">Агрокалькулятор</h2>
+        <div class="grid grid--2">
+          <div class="calc-card">
+            <h3 data-i18n="calc_seed_title">🌾 Расчёт нормы высева семян</h3>
+            <div class="form-group">
+              <label for="seedRate" data-i18n="calc_seed_rate">Плановая густота (млн всхожих зёрен/га)</label>
+              <input type="number" id="seedRate" inputmode="decimal" value="4.5" step="0.1" min="0.1" />
+            </div>
+            <div class="form-group">
+              <label for="seedWeight" data-i18n="calc_seed_weight">Масса 1000 семян (г)</label>
+              <input type="number" id="seedWeight" inputmode="decimal" value="42" step="1" min="1" />
+            </div>
+            <div class="form-group">
+              <label for="seedGerm" data-i18n="calc_seed_germ">Полевая/лабораторная всхожесть (%)</label>
+              <input type="number" id="seedGerm" inputmode="decimal" value="92" step="1" min="10" max="100" />
+            </div>
+            <div class="form-group">
+              <label for="fieldArea" data-i18n="calc_field_area">Площадь поля (га)</label>
+              <input type="number" id="fieldArea" inputmode="decimal" value="50" step="1" min="0.1" />
+            </div>
+            <div class="calc-result" id="seedResult"></div>
+          </div>
+
+          <div class="calc-card">
+            <h3 data-i18n="calc_fert_title">🧪 Расчёт дозы удобрений</h3>
+            <div class="form-group">
+              <label for="activeNeed" data-i18n="calc_fert_need">Требуется действующего вещества (кг д.в./га)</label>
+              <input type="number" id="activeNeed" inputmode="decimal" value="60" step="1" min="1" />
+            </div>
+            <div class="form-group">
+              <label for="fertPercent" data-i18n="calc_fert_pct">Содержание д.в. в удобрении (%, напр. селитра = 34.4)</label>
+              <input type="number" id="fertPercent" inputmode="decimal" value="34.4" step="0.1" min="1" max="100" />
+            </div>
+            <div class="form-group">
+              <label for="fertArea" data-i18n="calc_field_area">Площадь поля (га)</label>
+              <input type="number" id="fertArea" inputmode="decimal" value="50" step="1" min="0.1" />
+            </div>
+            <div class="calc-result" id="fertResult"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mistakes" class="section section--alt">
+      <div class="container">
+        <h2 data-i18n="mistakes_title">Частые ошибки в земледелии</h2>
+        <div class="grid grid--3">
+          <div class="card">
+            <div class="card__icon">⚠️</div>
+            <h3 data-i18n="err_1_title">Работа по переувлажнённой почве</h3>
+            <p data-i18n="err_1_desc">Выход тяжёлой техники в сырое поле создаёт «плужную подошву» и переуплотнение на 2–3 сезона вперёд.</p>
+          </div>
+          <div class="card">
+            <div class="card__icon">🧪</div>
+            <h3 data-i18n="err_2_title">Удобрения без анализа почвы</h3>
+            <p data-i18n="err_2_desc">Внесение NPK «на глаз» при кислом pH блокирует усвоение фосфора и приводит к пустым затратам.</p>
+          </div>
+          <div class="card">
+            <div class="card__icon">🔄</div>
+            <h3 data-i18n="err_3_title">Нарушение севооборота</h3>
+            <p data-i18n="err_3_desc">Возврат подсолнечника или рапса на то же поле раньше чем через 4–5 лет накапливает склеротинию и заразиху.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacts" class="section">
+      <div class="container">
+        <h2 data-i18n="contacts_title">Контакты и связь</h2>
+        <div class="grid grid--3">
+          <div class="card">
+            <div class="card__icon">📱</div>
+            <h3 data-i18n="contact_phone_label">Телефоны</h3>
+            <p class="contact-links">
+              <a href="tel:+380670000000">+38 (067) 000-00-00</a><br />
+              <a href="tel:+380500000000">+38 (050) 000-00-00</a>
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card__icon">💬</div>
+            <h3 data-i18n="contact_msg_label">Мессенджеры</h3>
+            <p class="contact-links">
+              <a href="https://t.me/username" target="_blank" rel="noopener noreferrer">Telegram: @agronotes</a><br />
+              <a href="viber://chat?number=%2B380670000000">Viber / WhatsApp</a>
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card__icon">🕒</div>
+            <h3 data-i18n="contact_time_label">Время для звонков</h3>
+            <p data-i18n="contact_time_desc">Пн – Сб: с 08:00 до 19:00<br />Воскресенье — выходной</p>
+          </div>
+        </div>
+
+        <div class="feedback-box">
+          <h3 data-i18n="feedback_title">Оставить заявку или вопрос агроному</h3>
+          <form id="feedbackForm" class="feedback-form" novalidate>
+            <div class="feedback-form__row">
+              <div class="form-group">
+                <label for="fbName" data-i18n="fb_name_label">Ваше имя</label>
+                <input type="text" id="fbName" name="name" required placeholder="Иван" />
+              </div>
+              <div class="form-group">
+                <label for="fbContact" data-i18n="fb_contact_label">Телефон или Telegram</label>
+                <input type="text" id="fbContact" name="contact" required placeholder="+38 (067) ... или @nik" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="fbMessage" data-i18n="fb_msg_label">Вопрос или задача по полю</label>
+              <textarea id="fbMessage" name="message" rows="3" required placeholder="Например: подбор нормы высева или анализ pH..."></textarea>
+            </div>
+            <button type="submit" class="btn btn--primary" id="fbSubmitBtn" data-i18n="fb_submit">Отправить заявку</button>
+            <p id="feedbackStatus" class="feedback-status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <!-- Просмотр сохранённых заявок из data/requests.json -->
+        <div class="requests-box">
+          <div class="requests-box__head">
+            <h3 data-i18n="requests_title">Сохранённые заявки с сервера</h3>
+            <button type="button" class="top-btn" id="refreshRequestsBtn" data-i18n="requests_refresh">Обновить список</button>
+          </div>
+          <div id="requestsList" class="requests-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal hidden" id="articleModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__backdrop" id="modalCloseBg"></div>
+    <div class="modal__dialog">
+      <button type="button" class="modal__close" id="modalCloseBtn" aria-label="Закрыть">✕</button>
+      <img id="modalImg" src="" alt="" class="modal__img hidden" />
+      <div class="modal__body">
+        <span id="modalTag" class="tag"></span>
+        <h2 id="modalTitle"></h2>
+        <p id="modalMeta" class="meta"></p>
+        <div id="modalText" class="modal__content"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© 2026 <span data-i18n="logo">АгроЗаметки</span></span>
+      <a href="tel:+380670000000" class="footer__phone">+38 (067) 000-00-00</a>
+      <button type="button" id="scrollTopBtn" class="top-btn" data-i18n="top_btn">Наверх ↑</button>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
