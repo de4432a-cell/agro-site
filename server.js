@@ -1,84 +1,65 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const { saveToTrash } = require('./trash');
 
 const app = express();
+const PORT = process.env.PORT || 3000;
+
 app.use(express.json());
 app.use(express.static('public'));
 
 const dataDir = path.join(__dirname, 'data');
-const requestsFile = path.join(dataDir, 'requests.json');
+const requestsFile = path.join(dataDir, 'reguests.json');
+const deletedFile = path.join(dataDir, 'deleted-reguests.json');
 
-function readJsonArray(filePath) {
-  if (!fs.existsSync(filePath)) {
-    return [];
-  }
-  const raw = fs.readFileSync(filePath, 'utf8').trim();
-  if (!raw) {
-    return [];
-  }
-  return JSON.parse(raw);
+// Автоматически создаём папку data и оба файла, если их нет
+if (!fs.existsSync(dataDir)) {
+  fs.mkdirSync(dataDir, { recursive: true });
+}
+if (!fs.existsSync(requestsFile)) {
+  fs.writeFileSync(requestsFile, '[]', 'utf8');
+}
+if (!fs.existsSync(deletedFile)) {
+  fs.writeFileSync(deletedFile, '[]', 'utf8');
 }
 
-function writeJsonArray(filePath, data) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+function readList(filePath) {
+  const text = fs.readFileSync(filePath, 'utf8').trim();
+  return text ? JSON.parse(text) : [];
+}
+
+function saveList(filePath, list) {
+  fs.writeFileSync(filePath, JSON.stringify(list, null, 2), 'utf8');
 }
 
 app.get('/api/requests', (req, res) => {
-  try {
-    const items = readJsonArray(requestsFile);
-    res.json(items);
-  } catch (err) {
-    console.error('Ошибка чтения заявок:', err);
-    res.status(500).json({ error: 'Не удалось прочитать заявки' });
-  }
+  res.json(readList(requestsFile));
 });
 
 app.post('/api/requests', (req, res) => {
-  try {
-    const items = readJsonArray(requestsFile);
-    const newItem = {
-      id: Date.now().toString(),
-      ...req.body,
-      createdAt: new Date().toISOString()
-    };
-    items.push(newItem);
-    writeJsonArray(requestsFile, items);
-    res.status(201).json(newItem);
-  } catch (err) {
-    console.error('Ошибка создания заявки:', err);
-    res.status(500).json({ error: 'Не удалось сохранить заявку' });
-  }
+  const list = readList(requestsFile);
+  const item = { id: Date.now(), ...req.body };
+  list.push(item);
+  saveList(requestsFile, list);
+  res.status(201).json(item);
 });
 
 app.delete('/api/requests/:id', (req, res) => {
-  try {
-    const { id } = req.params;
-    const items = readJsonArray(requestsFile);
-    const index = items.findIndex((item) => String(item.id) === String(id));
+  const list = readList(requestsFile);
+  const deleted = readList(deletedFile);
+  const target = list.find((x) => String(x.id) === String(req.params.id));
 
-    if (index === -1) {
-      return res.status(404).json({ error: 'Заявка не найдена' });
-    }
-
-    const [deletedItem] = items.splice(index, 1);
-    saveToTrash(deletedItem);
-    writeJsonArray(requestsFile, items);
-
-    res.json({ deleted: deletedItem });
-  } catch (err) {
-    console.error('Ошибка удаления заявки:', err);
-    res.status(500).json({ error: 'Не удалось удалить заявку' });
+  if (!target) {
+    return res.status(404).json({ error: 'Не найдено' });
   }
+
+  saveList(requestsFile, list.filter((x) => String(x.id) !== String(req.params.id)));
+  deleted.push(target);
+  saveList(deletedFile, deleted);
+
+  res.json({ ok: true });
 });
 
-app.get('/favicon.ico', (req, res) => {
-  res.status(204).end();
-});
-
-const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Сервер запущен на порту ${PORT}`);
 });
