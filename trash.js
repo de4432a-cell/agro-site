@@ -1,25 +1,25 @@
-const fs = require('fs');
-const path = require('path');
+const { Pool } = require('pg');
 
-const deletedFile = path.join(__dirname, 'data', 'deleted-requests.json');
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false }
+});
 
-function saveToTrash(item) {
-  let archive = [];
-
-  if (fs.existsSync(deletedFile)) {
-    const raw = fs.readFileSync(deletedFile, 'utf8').trim();
-    if (raw) {
-      archive = JSON.parse(raw);
-    }
-  }
-
-  archive.push({
+async function saveToTrash(item) {
+  const id = Number(item.id) || Date.now();
+  const payload = {
     ...item,
+    id,
     deletedAt: new Date().toISOString()
-  });
+  };
 
-  fs.mkdirSync(path.dirname(deletedFile), { recursive: true });
-  fs.writeFileSync(deletedFile, JSON.stringify(archive, null, 2), 'utf8');
+  await pool.query(
+    `INSERT INTO requests (id, data, is_deleted)
+     VALUES ($1, $2, TRUE)
+     ON CONFLICT (id)
+     DO UPDATE SET data = EXCLUDED.data, is_deleted = TRUE`,
+    [id, JSON.stringify(payload)]
+  );
 }
 
 module.exports = { saveToTrash };
