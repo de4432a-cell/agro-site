@@ -25,7 +25,7 @@ async function initDb() {
   `);
 }
 
-// Получить все активные заявки
+// Получить активные заявки
 app.get('/api/requests', async (req, res) => {
   try {
     const result = await pool.query(
@@ -38,20 +38,7 @@ app.get('/api/requests', async (req, res) => {
   }
 });
 
-// Получить заявки из корзины
-app.get('/api/deleted-requests', async (req, res) => {
-  try {
-    const result = await pool.query(
-      'SELECT data FROM requests WHERE is_deleted = TRUE ORDER BY id DESC'
-    );
-    res.json(result.rows.map(row => row.data));
-  } catch (err) {
-    console.error('Ошибка чтения корзины:', err);
-    res.status(500).json({ error: 'Ошибка сервера' });
-  }
-});
-
-// Создать новую заявку
+// Создать заявку
 app.post('/api/requests', async (req, res) => {
   try {
     const newRequest = {
@@ -74,56 +61,24 @@ app.post('/api/requests', async (req, res) => {
   }
 });
 
-// Переместить заявку в корзину через trast.js
+// Удалить заявку (пометить is_deleted = TRUE и отправить в корзину)
 app.delete('/api/requests/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const result = await pool.query(
-      'SELECT data FROM requests WHERE id = $1',
+    const updated = await pool.query(
+      'UPDATE requests SET is_deleted = TRUE WHERE id = $1 RETURNING data',
       [id]
     );
 
-    if (result.rowCount === 0) {
+    if (updated.rowCount === 0) {
       return res.status(404).json({ error: 'Заявку не найдено' });
     }
 
-    await saveToTrash(result.rows[0].data);
+    await saveToTrash(updated.rows[0].data);
     res.json({ success: true });
   } catch (err) {
-    console.error('Ошибка переноса в корзину:', err);
+    console.error('Ошибка удаления заявки:', err);
     res.status(500).json({ error: 'Ошибка удаления' });
-  }
-});
-
-// Восстановить заявку из корзины
-app.post('/api/requests/:id/restore', async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    const result = await pool.query(
-      'UPDATE requests SET is_deleted = FALSE WHERE id = $1 RETURNING data',
-      [id]
-    );
-
-    if (result.rowCount === 0) {
-      return res.status(404).json({ error: 'Заявку не найдено' });
-    }
-
-    res.json({ success: true, item: result.rows[0].data });
-  } catch (err) {
-    console.error('Ошибка восстановления заявки:', err);
-    res.status(500).json({ error: 'Ошибка восстановления' });
-  }
-});
-
-// Окончательно удалить заявку из базы
-app.delete('/api/deleted-requests/:id', async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    await pool.query('DELETE FROM requests WHERE id = $1', [id]);
-    res.json({ success: true });
-  } catch (err) {
-    console.error('Ошибка окончательного удаления:', err);
-    res.status(500).json({ error: 'Ошибка окончательного удаления' });
   }
 });
 
@@ -138,6 +93,6 @@ initDb()
     });
   })
   .catch(err => {
-    console.error('Ошибка подключения к базе данных:', err);
+    console.error('Ошибка подключения к БД:', err);
     process.exit(1);
   });
