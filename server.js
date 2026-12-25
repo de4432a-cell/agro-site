@@ -6,6 +6,11 @@ const { saveToTrash } = require('./trast');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+if (!process.env.DATABASE_URL) {
+  console.error('ОШИБКА: переменная окружения DATABASE_URL не задана');
+  process.exit(1);
+}
+
 app.use(express.json());
 app.use(express.static(__dirname));
 
@@ -88,7 +93,7 @@ app.get('*', (req, res) => {
 
 initDb()
   .then(() => {
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`Сервер запущен на порту ${PORT}`);
     });
   })
